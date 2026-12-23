@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEVOLAHQ — Creator Hub</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ==================== AUTH / LOGIN SCREEN ==================== -->
+  <section id="auth-screen" class="screen active">
+    <div class="auth-card">
+      <div class="brand-logo">
+        <!-- Jumping Dolphin SVG -->
+        <svg class="dolphin-icon" viewBox="0 0 64 64" width="68" height="68" fill="none">
+          <defs>
+            <linearGradient id="dolphinGrad" x1="0" y1="0" x2="64" y2="64">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="100%" stop-color="#818cf8" />
+            </linearGradient>
+          </defs>
+          <path d="M10 44 C14 22, 34 12, 52 22 C46 24, 42 28, 41 33 C47 34, 52 38, 54 44 C47 41, 41 41, 36 43 C32 36, 24 35, 17 41 L12 49 L14 41 Z" fill="url(#dolphinGrad)" />
+          <path d="M27 21 L32 12 L35 20 Z" fill="#38bdf8" />
+          <circle cx="43" cy="24" r="2" fill="#0f172a" />
+          <path d="M12 52 Q32 46 52 52" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" opacity="0.6" />
+        </svg>
+        <h1>MEVOLAHQ</h1>
+        <p class="tagline">Where Content Creators Connect &amp; Grow</p>
+      </div>
+
+      <!-- Step 1: Login Methods -->
+      <div id="auth-step-1">
+        <div class="auth-tabs">
+          <button class="auth-tab active" data-method="email">Email</button>
+          <button class="auth-tab" data-method="phone">Phone (OTP)</button>
+        </div>
+
+        <form id="email-login-form" class="auth-form">
+          <input type="email" id="auth-email" placeholder="Enter your email address" required />
+          <input type="password" id="auth-password" placeholder="Create or enter password" required />
+          <button type="submit" class="btn-primary">Continue with Email</button>
+        </form>
+
+        <form id="phone-login-form" class="auth-form hidden">
+          <input type="tel" id="auth-phone" placeholder="Phone number (e.g. +254 700 000000)" required />
+          <div id="otp-row" class="hidden">
+            <input type="text" id="auth-otp" maxlength="6" placeholder="Enter 6-digit OTP code" />
+          </div>
+          <button type="button" id="send-otp-btn" class="btn-primary">Send OTP Code</button>
+          <button type="submit" id="verify-otp-btn" class="btn-primary hidden">Confirm OTP</button>
+        </form>
+
+        <div class="divider"><span>OR CONTINUE WITH</span></div>
+
+        <div class="social-auth-row">
+          <button type="button" class="btn-social" onclick="proceedToUsername('Google User')">
+            <span>G</span> Google
+          </button>
+          <button type="button" class="btn-social" onclick="proceedToUsername('Facebook User')">
+            <span>f</span> Facebook
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: Username Creation + Dice Generator -->
+      <div id="auth-step-2" class="hidden">
+        <h3>Choose Your Username</h3>
+        <p class="sub-note">Letters, numbers, dots (.), or underscores (_). No spaces.</p>
+        <div class="username-input-wrap">
+          <span class="at-prefix">@</span>
+          <input type="text" id="signup-username" placeholder="tuff.vamp" />
+          <button type="button" id="dice-username-btn" class="icon-btn dice-btn" title="Roll random unused username">🎲</button>
+        </div>
+        <p id="username-status" class="status-msg"></p>
+        <button type="button" id="finish-signup-btn" class="btn-primary">Enter MEVOLAHQ</button>
+      </div>
+
+      <footer class="ownership-note">
+        Owned by <strong>glockfahm</strong> &bull; CEO <strong>volt-x</strong>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN WEB APP SHELL ==================== -->
+  <div id="main-app" class="hidden">
+
+    <!-- ==================== 1. HOME PAGE ==================== -->
+    <section id="page-home" class="app-page active">
+      <header class="top-bar">
+        <button id="open-create-btn" class="icon-btn plus-btn" title="Create Post or Story">+</button>
+        <div class="top-brand">
+          <svg viewBox="0 0 64 64" width="26" height="26" fill="none">
+            <path d="M10 44 C14 22, 34 12, 52 22 C46 24, 42 28, 41 33 C47 34, 52 38, 54 44 C47 41, 41 41, 36 43 C32 36, 24 35, 17 41 L12 49 L14 41 Z" fill="#38bdf8" />
+          </svg>
+          <span class="brand-title">MEVOLAHQ</span>
+        </div>
+        <button class="icon-btn dots-btn" onclick="openQuickMenu('home')" title="Home Options">•••</button>
+      </header>
+
+      <div class="feed-filter-pills">
+        <button class="pill active" data-feed="all">For You</button>
+        <button class="pill" data-feed="following">Following</button>
+        <button class="pill" data-feed="collabs">Collabs</button>
+      </div>
+
+      <!-- Grid Feed -->
+      <div id="home-posts-grid" class="posts-grid"></div>
+    </section>
+
+    <!-- ==================== 2. EXPLORE PAGE ==================== -->
+    <section id="page-explore" class="app-page">
+      <header class="top-bar">
+        <span class="page-heading">Explore Creators</span>
+        <button class="icon-btn dots-btn" onclick="openQuickMenu('explore')" title="Explore Options">•••</button>
+      </header>
+
+      <div class="futuristic-search-wrap">
+        <span class="search-glow-icon">⌕</span>
+        <input type="text" id="explore-search-input" placeholder="Search creator usernames..." />
+      </div>
+
+      <h4 class="section-label">Suggested Creators</h4>
+      <div id="explore-users-list" class="creator-cards-list"></div>
+    </section>
+
+    <!-- ==================== 3. INBOX PAGE ==================== -->
+    <section id="page-inbox" class="app-page">
+      <header class="top-bar">
+        <span class="page-heading">Inbox</span>
+        <button id="open-requests-btn" class="requests-pill-btn">
+          Requests <span id="requests-red-dot" class="red-dot"></span>
+        </button>
+      </header>
+
+      <!-- Active Stories Row -->
+      <div id="inbox-stories-bar" class="stories-strip"></div>
+
+      <!-- Mutual Follows Search -->
+      <div class="search-bar-compact">
+        <input type="text" id="inbox-search-input" placeholder="Search people you follow..." />
+      </div>
+
+      <!-- Mutual Chat List -->
+      <div id="inbox-chat-list" class="chat-list"></div>
+    </section>
+
+    <!-- ==================== 4. PROFILE PAGE ==================== -->
+    <section id="page-profile" class="app-page">
+      <header class="top-bar">
+        <button id="profile-dots-btn" class="icon-btn dots-btn" title="Edit Profile & Verification">•••</button>
+        <span class="page-heading" id="profile-top-username">@creator</span>
+        <button id="open-cogwheel-btn" class="icon-btn" title="Settings">⚙️</button>
+      </header>
+
+      <div class="profile-hero">
+        <div class="profile-avatar-wrap">
+          <img id="profile-avatar-img" src="" alt="Profile" class="hidden" />
+          <div id="profile-avatar-placeholder" class="avatar-placeholder">👤</div>
+        </div>
+
+        <div class="profile-name-row">
+          <h2 id="profile-display-name">@creator</h2>
+          <span id="profile-badge-display" class="verification-badge"></span>
+        </div>
+
+        <p id="profile-bio-text" class="profile-bio">Building content on MevolaHQ.</p>
+        <div id="profile-links-container" class="profile-social-links"></div>
+
+        <div class="profile-stats-row">
+          <div class="stat-box">
+            <strong id="stat-posts">0</strong>
+            <span>Posts</span>
+          </div>
+          <div class="stat-box">
+            <strong id="stat-followers">0</strong>
+            <span>Followers</span>
+          </div>
+          <div class="stat-box">
+            <strong id="stat-following">0</strong>
+            <span>Following</span>
+          </div>
+        </div>
+      </div>
+
+      <h4 class="section-label">My Posts</h4>
+      <div id="profile-posts-grid" class="posts-grid"></div>
+    </section>
+
+    <!-- ==================== BOTTOM NAVIGATION BAR ==================== -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-target="page-home" title="Home">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+          <path d="M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3z" />
+        </svg>
+        <span>Home</span>
+      </button>
+
+      <button class="nav-item" data-target="page-explore" title="Explore">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9" />
+          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="currentColor" />
+        </svg>
+        <span>Explore</span>
+      </button>
+
+      <button class="nav-item" data-target="page-inbox" title="Inbox">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+          <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+        </svg>
+        <span>Inbox</span>
+      </button>
+
+      <button class="nav-item" data-target="page-profile" title="Profile">
+        <div id="nav-profile-icon-wrap" class="nav-avatar-box">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+            <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z" />
+          </svg>
+        </div>
+        <span>Profile</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== FULLSCREEN CHAT VIEW ==================== -->
+  <div id="chat-room-overlay" class="overlay-screen hidden">
+    <header class="top-bar chat-header">
+      <button id="close-chat-btn" class="icon-btn">←</button>
+      <div id="chat-user-header-info" class="chat-user-trigger" title="Tap for Message Settings">
+        <div class="chat-avatar-wrap">
+          <div id="chat-peer-avatar" class="avatar-circle">U</div>
+          <span id="chat-peer-online" class="online-dot"></span>
+        </div>
+        <div>
+          <strong id="chat-peer-name">@username</strong>
+          <small id="chat-peer-status">Active now &bull; Tap for info</small>
+        </div>
+      </div>
+      <div class="call-actions">
+        <button class="icon-btn" onclick="startCall('Audio')" title="Audio Call">📞</button>
+        <button class="icon-btn" onclick="startCall('Video')" title="Live Video Call">📹</button>
+      </div>
+    </header>
+
+    <div id="chat-messages-area" class="chat-messages-container"></div>
+
+    <!-- Chat Attachments Bar -->
+    <div id="chat-tools-drawer" class="chat-tools hidden">
+      <label class="tool-chip">🖼️ Gallery/File <input type="file" id="chat-file-input" hidden /></label>
+      <button type="button" class="tool-chip" onclick="sendQuickGif()">👾 Send GIF</button>
+      <button type="button" class="tool-chip" id="record-audio-btn">🎙️ Record Voice</button>
+      <label class="tool-chip">🎨 Chat Wallpaper <input type="file" id="chat-bg-input" accept="image/*" hidden /></label>
+    </div>
+
+    <div class="chat-input-bar">
+      <button type="button" id="toggle-chat-tools" class="icon-btn">+</button>
+      <input type="text" id="chat-message-input" placeholder="Message..." />
+      <button type="button" id="send-chat-btn" class="btn-send">Send</button>
+    </div>
+  </div>
+
+  <!-- ==================== MESSAGE SETTINGS DRAWER ==================== -->
+  <div id="message-settings-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Chat &amp; Profile Info</h3>
+        <button class="icon-btn" onclick="closeModal('message-settings-modal')">✕</button>
+      </div>
+      <div class="msg-settings-body">
+        <div class="peer-summary">
+          <h4 id="ms-username">@user</h4>
+          <p id="ms-joined">Joined December 2026</p>
+        </div>
+
+        <div class="form-group">
+          <label for="ms-nickname-input">NICKNAME</label>
+          <div class="inline-row">
+            <input type="text" id="ms-nickname-input" placeholder="Set a chat nickname..." />
+            <button type="button" id="save-nickname-btn" class="btn-small">Save</button>
+          </div>
+        </div>
+
+        <div class="setting-toggle-row">
+          <span>Read Receipts</span>
+          <input type="checkbox" id="ms-read-receipts" checked />
+        </div>
+
+        <div class="setting-toggle-row">
+          <span>Mute Messages</span>
+          <input type="checkbox" id="ms-mute-toggle" />
+        </div>
+
+        <button type="button" id="ms-copy-url-btn" class="btn-outline full-w">🔗 Copy Profile URL</button>
+        <div class="danger-row">
+          <button type="button" id="ms-block-btn" class="btn-danger">🚫 Block User</button>
+          <button type="button" id="ms-report-btn" class="btn-warning">⚠️ Report User</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CREATE POST / STORY WIZARD ==================== -->
+  <div id="create-wizard-modal" class="modal-backdrop hidden">
+    <div class="modal-card wizard-card">
+      <div class="modal-header">
+        <button type="button" id="cancel-wizard-btn" class="btn-text-danger">Cancel</button>
+        <h3 id="wizard-title">Create New</h3>
+        <span id="wizard-step-indicator">Step 1/4</span>
+      </div>
+
+      <!-- Step 1: Choose Post or Story -->
+      <div id="wiz-step-1" class="wiz-step">
+        <p class="wiz-prompt">What would you like to share today?</p>
+        <div class="choice-grid">
+          <button type="button" class="choice-card" onclick="selectCreateType('post')">
+            <span class="choice-icon">🎬</span>
+            <strong>Post</strong>
+            <small>Video URL, media, title &amp; collabs</small>
+          </button>
+          <button type="button" class="choice-card" onclick="selectCreateType('story')">
+            <span class="choice-icon">✨</span>
+            <strong>Story</strong>
+            <small>24-hour sparkling update in Inbox</small>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: Select Media or Video URL -->
+      <div id="wiz-step-2" class="wiz-step hidden">
+        <label class="upload-dropzone">
+          <span>📁 Choose from Gallery or Files</span>
+          <input type="file" id="wiz-media-file" accept="image/*,video/*" hidden />
+        </label>
+        <p id="wiz-file-name" class="status-msg"></p>
+        <div class="divider"><span>OR DIRECT VIDEO URL</span></div>
+        <input type="url" id="wiz-video-url" placeholder="Paste direct video URL (YouTube, MP4, etc.)" />
+      </div>
+
+      <!-- Step 3: Filter, GIF, Music, Mentions, Link -->
+      <div id="wiz-step-3" class="wiz-step hidden">
+        <div class="form-group">
+          <label>Filter / Visual Style</label>
+          <select id="wiz-filter">
+            <option value="none">Normal (No Filter)</option>
+            <option value="cyber">Cyber Neon</option>
+            <option value="bw">Classic Monochrome</option>
+            <option value="warm">Golden Warmth</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Add Music (Song &amp; Artist)</label>
+          <input type="text" id="wiz-music" placeholder="e.g. Mevola - FlawlessX" />
+        </div>
+        <div class="form-group">
+          <label>Add GIF Tag</label>
+          <input type="text" id="wiz-gif" placeholder="e.g. 🔥 Hype Fire GIF" />
+        </div>
+        <div class="form-group">
+          <label>Mention Creators</label>
+          <input type="text" id="wiz-mentions" placeholder="@volt-x @glockfahm" />
+        </div>
+        <div class="form-group">
+          <label>Action Link (Optional)</label>
+          <input type="url" id="wiz-action-link" placeholder="https://..." />
+        </div>
+      </div>
+
+      <!-- Step 4: Title, Cover Picture & Collaborators -->
+      <div id="wiz-step-4" class="wiz-step hidden">
+        <div class="form-group">
+          <label>Post Title (Optional)</label>
+          <input type="text" id="wiz-post-title" placeholder="Give your post a catchy title..." />
+        </div>
+        <div class="form-group">
+          <label>Cover Picture (Optional)</label>
+          <input type="file" id="wiz-cover-file" accept="image/*" />
+        </div>
+        <div class="form-group">
+          <label>Invite Collaborators (Optional)</label>
+          <input type="text" id="wiz-collab" placeholder="@username to collaborate with" />
+        </div>
+      </div>
+
+      <div class="wizard-footer">
+        <button type="button" id="wiz-back-btn" class="btn-outline hidden">Back</button>
+        <button type="button" id="wiz-next-btn" class="btn-primary">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PROFILE EDIT & VERIFICATION MODAL ==================== -->
+  <div id="edit-profile-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Edit Profile &amp; Badges</h3>
+        <button class="icon-btn" onclick="closeModal('edit-profile-modal')">✕</button>
+      </div>
+
+      <div class="modal-scroll-body">
+        <div class="form-group">
+          <label>Profile Picture</label>
+          <input type="file" id="edit-avatar-input" accept="image/*" />
+        </div>
+
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="edit-username-input" />
+        </div>
+
+        <div class="form-group">
+          <label>Bio (Max 150 chars &bull; Mention with @)</label>
+          <textarea id="edit-bio-input" maxlength="150" rows="3"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Add Website or Social URL (YouTube, IG, X, Twitch, Discord, Reddit, FB, WhatsApp)</label>
+          <div class="inline-row">
+            <input type="url" id="add-social-url-input" placeholder="https://youtube.com" />
+            <button type="button" id="add-social-btn" class="btn-small">Add</button>
+          </div>
+          <div id="edit-links-list" class="chip-list"></div>
+        </div>
+
+        <div class="form-group">
+          <label>Creator Verification Badge</label>
+          <div class="badge-tiers-grid">
+            <button type="button" class="tier-btn" data-tier="none">None</button>
+            <button type="button" class="tier-btn" data-tier="silver">👑 Silver Crown (Low)</button>
+            <button type="button" class="tier-btn" data-tier="gold">👑 Gold Crown (Medium)</button>
+            <button type="button" class="tier-btn" data-tier="diamond">💎 Diamond Crown (High)</button>
+            <button type="button" class="tier-btn" data-tier="platinum">♾️ Platinum VIP</button>
+          </div>
+        </div>
+
+        <button type="button" id="save-profile-btn" class="btn-primary full-w">Save Profile</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== COGWHEEL SETTINGS MODAL ==================== -->
+  <div id="settings-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <button id="settings-back-btn" class="icon-btn hidden">←</button>
+        <h3 id="settings-modal-title">Settings</h3>
+        <button class="icon-btn" onclick="closeModal('settings-modal')">✕</button>
+      </div>
+      <div id="settings-dynamic-body" class="modal-scroll-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== REQUESTS & STORY VIEWER MODALS ==================== -->
+  <div id="requests-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Message Requests</h3>
+        <button class="icon-btn" onclick="closeModal('requests-modal')">✕</button>
+      </div>
+      <div id="requests-list-body" class="modal-scroll-body"></div>
+    </div>
+  </div>
+
+  <div id="story-viewer-modal" class="modal-backdrop hidden">
+    <div class="story-viewer-card">
+      <div class="story-top">
+        <strong id="story-viewer-user">@creator</strong>
+        <button class="icon-btn" onclick="closeModal('story-viewer-modal')">✕</button>
+      </div>
+      <div id="story-viewer-content" class="story-body"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
